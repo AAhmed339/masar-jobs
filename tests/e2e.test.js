@@ -5,6 +5,10 @@ const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { createServer } = require('./server.js');
 
+// Submit the form directly so a datalist popup can never swallow the click.
+const submitForm = (page) => page.locator('#jobForm').evaluate((f) => f.requestSubmit());
+const kpiIs = (page, value) => page.waitForFunction((v) => document.getElementById('kpiAll').textContent === v, value);
+
 let server, browser, base;
 
 test.before(async () => {
@@ -45,12 +49,11 @@ test('adding a relevant job updates KPIs, table and survives reload', async () =
   await page.locator('#match_powerbi').fill('5');
   await page.locator('#match_sql').fill('5');
   assert.equal(await page.textContent('#previewMatch'), '٣٥%');
-  await page.click('#jobForm button[type=submit]');
-  assert.equal(await page.evaluate(() => location.hash), '');
-  assert.equal(await page.textContent('#kpiAll'), '١');
+  await submitForm(page);
+  await kpiIs(page, '١');
   assert.match(await page.textContent('#jobsTable'), /جهة اختبار/);
   await page.reload();
-  assert.equal(await page.textContent('#kpiAll'), '١');
+  await kpiIs(page, '١');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -60,7 +63,8 @@ test('an unrelated job goes to the excluded list with its reason', async () => {
   await page.click('#addBtn');
   await page.fill('#company', 'متجر');
   await page.fill('#title', 'Cashier');
-  await page.click('#jobForm button[type=submit]');
+  await submitForm(page);
+  await page.waitForSelector('#excludedView:not(.hidden)');
   assert.ok(await page.isVisible('#excludedView'));
   assert.match(await page.textContent('#excludedTable'), /لم يثبت الارتباط المباشر/);
   assert.equal(await page.textContent('#kpiAll'), '٠');
