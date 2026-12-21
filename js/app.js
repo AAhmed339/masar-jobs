@@ -464,7 +464,7 @@
     $('formTitle').textContent = id ? 'تعديل الفرصة الوظيفية' : 'إضافة فرصة وظيفية';
     preview();
     openModal('formModal');
-    setTimeout(() => $('company').focus(), 30);
+    $('company').focus();
   }
   function readForm() {
     const matches = {};
