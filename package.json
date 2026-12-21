@@ -1,0 +1,25 @@
+{
+  "name": "masar-jobs",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Masar: a bilingual (Arabic/English) job opportunity tracker for data, BI and AI roles in Saudi Arabia.",
+  "author": "Ahmed Aljabri (https://github.com/AAhmed339)",
+  "homepage": "https://aahmed339.github.io/masar-jobs/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AAhmed339/masar-jobs.git"
+  },
+  "scripts": {
+    "start": "node tests/server.js",
+    "test": "node --test tests/core.test.js",
+    "test:e2e": "node --test tests/e2e.test.js",
+    "test:all": "node --test tests/core.test.js tests/e2e.test.js",
+    "screenshots": "node scripts/screenshots.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
